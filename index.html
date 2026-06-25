@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrueMarkt – Buy & Sell Near You</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#0057FF;--primary-dark:#003DBF;--accent:#00C896;--danger:#FF3B30;--warning:#FF9500;--bg:#F7F8FC;--white:#fff;--text:#0D1117;--muted:#6B7280;--border:#E5E7EB;--nav-h:64px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
+a{text-decoration:none;color:inherit;}
+button{cursor:pointer;border:none;font-family:'Inter',sans-serif;}
+input,select,textarea{font-family:'Inter',sans-serif;}
+
+/* ===== LOGIN WALL ===== */
+#loginWall{position:fixed;inset:0;background:linear-gradient(135deg,#0057FF,#003DBF 60%,#00C896);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;}
+#loginWall.hidden{display:none;}
+.wall-card{background:#fff;border-radius:24px;padding:40px;width:100%;max-width:440px;box-shadow:0 32px 80px rgba(0,0,0,.25);}
+.wall-logo{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--primary);text-align:center;margin-bottom:4px;}
+.wall-logo span{color:var(--accent);}
+.wall-tagline{text-align:center;color:var(--muted);font-size:13px;margin-bottom:28px;}
+.wall-tabs{display:flex;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:24px;}
+.wall-tab{flex:1;padding:9px;text-align:center;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);transition:.2s;}
+.wall-tab.active{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:var(--text);}
+.fg input,.fg select{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;outline:none;transition:.2s;}
+.fg input:focus,.fg select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,87,255,.1);}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn-wall{width:100%;padding:13px;background:var(--primary);color:#fff;border-radius:10px;font-size:15px;font-weight:700;margin-top:6px;transition:.2s;}
+.btn-wall:hover{background:var(--primary-dark);}
+.legal-txt{font-size:11px;color:var(--muted);text-align:center;margin-top:12px;}
+.legal-txt a{color:var(--primary);}
+.loc-detect{display:flex;align-items:center;gap:8px;background:#f0f4ff;border:1.5px solid #c7d7ff;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:600;color:var(--primary);cursor:pointer;margin-bottom:14px;}
+.loc-detect:hover{background:#e0eaff;}
+
+/* ===== NAV ===== */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:#fff;border-bottom:1px solid var(--border);height:var(--nav-h);display:flex;align-items:center;padding:0 16px;gap:12px;}
+.nav-logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--primary);cursor:pointer;white-space:nowrap;}
+.nav-logo span{color:var(--accent);}
+.nav-search{flex:1;display:flex;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;overflow:hidden;max-width:480px;}
+.nav-search input{flex:1;padding:9px 12px;border:none;background:transparent;font-size:14px;outline:none;}
+.nav-search button{background:var(--primary);color:#fff;padding:9px 16px;font-size:13px;font-weight:600;}
+.nav-loc{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;}
+.nav-loc:hover{color:var(--primary);}
+.nav-right{display:flex;gap:8px;align-items:center;margin-left:auto;}
+.btn-sell-nav{padding:8px 16px;background:var(--accent);color:#fff;border-radius:8px;font-size:13px;font-weight:700;}
+.nav-cart{position:relative;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:16px;}
+.cart-badge{position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;border-radius:50%;width:17px;height:17px;display:flex;align-items:center;justify-content:center;}
+.profile-menu{position:relative;}
+.p-avatar{width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.p-drop{position:absolute;top:42px;right:0;background:#fff;border:1.5px solid var(--border);border-radius:12px;min-width:190px;box-shadow:0 8px 32px rgba(0,0,0,.1);display:none;z-index:200;}
+.p-drop.open{display:block;}
+.p-drop a{display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;font-weight:500;color:var(--text);transition:.15s;}
+.p-drop a:hover{background:var(--bg);}
+.p-drop hr{border:none;border-top:1px solid var(--border);}
+.p-drop .danger{color:var(--danger);}
+.admin-btn{padding:7px 13px;background:#0D1117;color:#fff;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;}
+
+/* ===== PAGES ===== */
+.page{display:none;padding-top:var(--nav-h);min-height:100vh;}
+.page.active{display:block;}
+
+/* ===== HOME ===== */
+.loc-banner{background:linear-gradient(90deg,#0057FF,#0041CC);color:#fff;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:12px;}
+.loc-banner strong{font-weight:700;}
+.loc-change{background:rgba(255,255,255,.2);border:none;color:#fff;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
+.section{padding:32px 16px;max-width:1200px;margin:0 auto;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.sec-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+.sec-link{font-size:13px;color:var(--primary);font-weight:600;cursor:pointer;}
+
+/* AD BANNER */
+.ad-slot{background:linear-gradient(90deg,#FF9500,#FF6B00);border-radius:12px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;margin:0 16px 8px;color:#fff;}
+.ad-slot .ad-label{font-size:10px;font-weight:700;background:rgba(255,255,255,.3);padding:2px 8px;border-radius:4px;margin-bottom:4px;}
+.ad-slot h3{font-size:16px;font-weight:800;}
+.ad-slot p{font-size:12px;opacity:.9;}
+.ad-slot-btn{background:#fff;color:#FF6B00;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;white-space:nowrap;}
+
+/* CATEGORIES */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;}
+.cat-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:16px 8px;text-align:center;cursor:pointer;transition:.2s;}
+.cat-card:hover{border-color:var(--primary);background:#f0f4ff;transform:translateY(-2px);}
+.cat-icon{font-size:26px;margin-bottom:6px;}
+.cat-name{font-size:11px;font-weight:600;}
+
+/* PRODUCTS */
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+.prod-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;overflow:hidden;transition:.2s;cursor:pointer;}
+.prod-card:hover{box-shadow:0 8px 24px rgba(0,87,255,.1);transform:translateY(-3px);}
+.prod-img-box{width:100%;height:170px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:64px;position:relative;overflow:hidden;}
+.prod-img-box img{width:100%;height:100%;object-fit:cover;}
+.prod-dist{position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;}
+.prod-ad-tag{position:absolute;top:6px;right:6px;background:#FF9500;color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:4px;}
+.prod-info{padding:12px;}
+.prod-badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;margin-bottom:6px;}
+.bv{background:#d1fae5;color:#065f46;}
+.bn{background:#dbeafe;color:#1e40af;}
+.prod-name{font-size:14px;font-weight:600;margin-bottom:3px;line-height:1.3;}
+.prod-loc{font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:3px;}
+.prod-price{font-size:18px;font-weight:800;color:var(--primary);}
+.prod-old{font-size:12px;color:var(--muted);text-decoration:line-through;margin-left:4px;}
+.prod-acts{display:flex;gap:8px;margin-top:10px;}
+.btn-buy-sm{flex:1;padding:8px;background:var(--accent);color:#fff;border-radius:7px;font-size:12px;font-weight:700;}
+.btn-cart-sm{flex:1;padding:8px;background:var(--primary);color:#fff;border-radius:7px;font-size:12px;font-weight:700;}
+.btn-wish-sm{padding:8px 10px;background:var(--bg);border:1.5px solid var(--border);border-radius:7px;font-size:13px;}
+
+/* ===== SELL PAGE ===== */
+.sell-wrap{max-width:680px;margin:0 auto;padding:32px 16px;}
+.sell-card{background:#fff;border:1.5px solid var(--border);border-radius:20px;padding:32px;}
+.sell-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px;}
+.sell-sub{color:var(--muted);font-size:13px;margin-bottom:24px;}
+.photo-upload{border:2px dashed var(--border);border-radius:12px;padding:32px;text-align:center;cursor:pointer;transition:.2s;background:var(--bg);margin-bottom:16px;}
+.photo-upload:hover{border-color:var(--primary);background:#f0f4ff;}
+.photo-upload input{display:none;}
+.photo-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.photo-thumb{width:72px;height:72px;border-radius:8px;object-fit:cover;border:1.5px solid var(--border);}
+.photo-thumb-placeholder{width:72px;height:72px;border-radius:8px;background:var(--bg);border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;}
+
+/* ===== PRODUCT DETAIL ===== */
+.detail-wrap{max-width:1000px;margin:0 auto;padding:32px 16px;display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.detail-img{background:#fff;border:1.5px solid var(--border);border-radius:16px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:96px;overflow:hidden;}
+.detail-img img{width:100%;height:100%;object-fit:cover;}
+.detail-info{}
+.detail-name{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:6px;}
+.detail-meta{font-size:13px;color:var(--muted);margin-bottom:4px;}
+.detail-loc{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--primary);font-weight:600;margin-bottom:16px;}
+.detail-price{font-size:32px;font-weight:800;color:var(--primary);margin-bottom:20px;}
+.detail-price small{font-size:14px;color:var(--muted);text-decoration:line-through;font-weight:400;margin-left:6px;}
+.detail-acts{display:flex;gap:10px;margin-bottom:20px;}
+.btn-buynow{flex:1;padding:13px;background:var(--accent);color:#fff;border-radius:10px;font-size:14px;font-weight:700;}
+.btn-addcart{flex:1;padding:13px;background:var(--primary);color:#fff;border-radius:10px;font-size:14px;font-weight:700;}
+.detail-features{background:var(--bg);border-radius:12px;padding:16px;}
+.df-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:8px;}
+.df-row:last-child{margin-bottom:0;}
+.seller-box{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:16px;margin-top:16px;display:flex;align-items:center;gap:12px;}
+.seller-avatar{width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.seller-info .name{font-weight:700;font-size:14px;}
+.seller-info .loc{font-size:12px;color:var(--muted);}
+.btn-msg{padding:8px 16px;background:var(--primary);color:#fff;border-radius:8px;font-size:12px;font-weight:700;margin-left:auto;}
+
+/* ===== CART ===== */
+.cart-wrap{max-width:900px;margin:0 auto;padding:32px 16px;display:grid;grid-template-columns:1fr 300px;gap:20px;}
+.cart-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:16px;}
+.cart-item{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center;margin-bottom:12px;}
+.ci-img{width:72px;height:72px;background:var(--bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;overflow:hidden;}
+.ci-img img{width:100%;height:100%;object-fit:cover;}
+.ci-info{flex:1;}
+.ci-name{font-weight:600;font-size:14px;margin-bottom:2px;}
+.ci-loc{font-size:11px;color:var(--muted);}
+.ci-price{font-size:17px;font-weight:800;color:var(--primary);}
+.qty-ctrl{display:flex;align-items:center;gap:8px;margin-top:6px;}
+.qty-btn{width:26px;height:26px;border-radius:5px;background:var(--bg);border:1.5px solid var(--border);font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.qty-val{font-size:13px;font-weight:700;min-width:20px;text-align:center;}
+.cart-summary{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px;height:fit-content;}
+.cs-title{font-size:15px;font-weight:700;margin-bottom:14px;}
+.cs-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;color:var(--muted);}
+.cs-row.total{font-size:16px;font-weight:800;color:var(--text);padding-top:12px;border-top:1.5px solid var(--border);margin-top:4px;}
+.btn-checkout{width:100%;padding:13px;background:var(--accent);color:#fff;border-radius:10px;font-size:14px;font-weight:700;margin-top:14px;}
+.pay-icons{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;}
+.pay-icon{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;color:var(--muted);}
+
+/* ===== ORDERS ===== */
+.orders-wrap{max-width:800px;margin:0 auto;padding:32px 16px;}
+.order-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;}
+.order-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.order-id{font-size:12px;color:var(--muted);}
+.order-status{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.os-placed{background:#dbeafe;color:#1e40af;}
+.os-delivered{background:#d1fae5;color:#065f46;}
+.order-item{display:flex;align-items:center;gap:10px;}
+.oi-img{width:50px;height:50px;background:var(--bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.oi-name{font-weight:600;font-size:14px;}
+.oi-price{font-size:14px;font-weight:800;color:var(--primary);margin-left:auto;}
+
+/* ===== ADMIN ===== */
+.admin-wrap{display:flex;min-height:calc(100vh - var(--nav-h));}
+.admin-side{width:220px;background:#0D1117;color:#fff;padding:20px 12px;flex-shrink:0;}
+.admin-side h2{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--accent);margin-bottom:20px;}
+.ami{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;color:rgba(255,255,255,.65);transition:.2s;margin-bottom:2px;}
+.ami:hover,.ami.active{background:rgba(0,87,255,.35);color:#fff;}
+.admin-main{flex:1;padding:28px;background:var(--bg);overflow-y:auto;}
+.admin-h{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:20px;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+.stat-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:16px;}
+.stat-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.stat-val{font-size:26px;font-weight:800;color:var(--primary);margin:4px 0;}
+.stat-sub{font-size:11px;color:var(--accent);font-weight:600;}
+.a-section{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;}
+.a-section h3{font-size:14px;font-weight:700;margin-bottom:14px;padding-bottom:10px;border-bottom:1.5px solid var(--border);}
+.a-table{width:100%;border-collapse:collapse;}
+.a-table th{background:var(--bg);padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:1.5px solid var(--border);}
+.a-table td{padding:12px 14px;font-size:13px;border-bottom:1px solid var(--border);}
+.a-table tr:last-child td{border-bottom:none;}
+.sbadge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;}
+.s-active{background:#d1fae5;color:#065f46;}
+.s-pending{background:#fef3c7;color:#92400e;}
+.s-banned{background:#fee2e2;color:#991b1b;}
+.abtn{padding:4px 11px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid transparent;}
+.ab-approve{background:#d1fae5;color:#065f46;border-color:#a7f3d0;}
+.ab-reject{background:#fee2e2;color:#991b1b;border-color:#fca5a5;}
+.ab-view{background:#dbeafe;color:#1e40af;border-color:#bfdbfe;}
+.ab-warn{background:#fef3c7;color:#92400e;border-color:#fcd34d;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-label{font-size:13px;font-weight:600;}
+.toggle-desc{font-size:11px;color:var(--muted);margin-top:1px;}
+.sw{width:42px;height:22px;background:#ccc;border-radius:11px;position:relative;cursor:pointer;transition:.3s;flex-shrink:0;}
+.sw.on{background:var(--accent);}
+.sw::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:2px;left:2px;transition:.3s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.sw.on::after{left:22px;}
+.commission-box{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.ad-manager{border:1.5px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:12px;}
+.ad-manager-head{background:var(--bg);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;}
+.ad-manager-body{padding:14px;}
+.ad-preview{background:linear-gradient(90deg,#FF9500,#FF6B00);border-radius:8px;padding:12px 16px;color:#fff;margin-bottom:10px;}
+.ad-preview .ad-lbl{font-size:9px;font-weight:800;background:rgba(255,255,255,.3);padding:1px 6px;border-radius:3px;display:inline-block;margin-bottom:4px;}
+.ad-preview h4{font-size:14px;font-weight:800;}
+.ad-preview p{font-size:11px;opacity:.9;}
+
+/* ===== ADMIN LOCK ===== */
+.lock-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:9998;display:flex;align-items:center;justify-content:center;}
+.lock-overlay.hidden{display:none;}
+.lock-box{background:#fff;border-radius:20px;padding:36px;width:100%;max-width:380px;text-align:center;}
+.lock-icon{font-size:48px;margin-bottom:12px;}
+.lock-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px;}
+.lock-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.lock-inp{width:100%;padding:12px;border:2px solid var(--border);border-radius:10px;font-size:18px;text-align:center;letter-spacing:6px;outline:none;transition:.2s;}
+.lock-inp:focus{border-color:var(--primary);}
+.lock-inp.err{border-color:var(--danger);animation:shake .3s;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.lock-msg{font-size:12px;color:var(--danger);font-weight:600;margin-top:8px;min-height:16px;}
+.btn-lock{width:100%;padding:12px;background:var(--primary);color:#fff;border-radius:10px;font-size:14px;font-weight:700;margin-top:12px;}
+
+/* CHANGE PWD MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center;}
+.modal-ov.hidden{display:none;}
+.modal-box{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:360px;}
+.modal-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:16px;}
+.btn-full{width:100%;padding:12px;background:var(--primary);color:#fff;border-radius:10px;font-size:14px;font-weight:700;margin-top:8px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:#0D1117;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:99999;display:none;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);}
+.toast.show{display:flex;}
+
+/* PAYMENT MODAL */
+.pay-modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;}
+.pay-modal-ov.hidden{display:none;}
+.pay-modal{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:400px;}
+.pay-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:4px;}
+.pay-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.pay-method{border:2px solid var(--border);border-radius:10px;padding:12px;text-align:center;cursor:pointer;transition:.2s;}
+.pay-method:hover,.pay-method.selected{border-color:var(--primary);background:#f0f4ff;}
+.pay-method .pm-icon{font-size:24px;margin-bottom:4px;}
+.pay-method .pm-name{font-size:12px;font-weight:700;}
+.pay-amount-box{background:var(--bg);border-radius:10px;padding:14px;margin-bottom:16px;}
+.pay-amount-box .label{font-size:12px;color:var(--muted);font-weight:600;}
+.pay-amount-box .amount{font-size:24px;font-weight:800;color:var(--primary);}
+.pay-amount-box .commission{font-size:11px;color:var(--muted);margin-top:2px;}
+.btn-pay{width:100%;padding:13px;background:var(--accent);color:#fff;border-radius:10px;font-size:15px;font-weight:700;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .nav-search{display:none;}
+  .detail-wrap{grid-template-columns:1fr;}
+  .cart-wrap{grid-template-columns:1fr;}
+  .admin-side{display:none;}
+  .fr{grid-template-columns:1fr;}
+  .commission-box{grid-template-columns:1fr;}
+  .pay-methods{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN WALL ========== -->
+<div id="loginWall">
+  <div class="wall-card">
+    <div class="wall-logo">True<span>Markt</span></div>
+    <div class="wall-tagline">Buy & Sell Near You — Legally & Safely</div>
+    <div class="wall-tabs">
+      <div class="wall-tab active" onclick="wallTab('login',this)">Sign In</div>
+      <div class="wall-tab" onclick="wallTab('register',this)">Register</div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="wallLogin">
+      <div class="fg"><label>Email Address</label><input type="email" id="wlEmail" placeholder="you@email.com"></div>
+      <div class="fg"><label>Password</label><input type="password" id="wlPass" placeholder="Your password" onkeypress="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn-wall" onclick="doLogin()">Sign In</button>
+      <div class="legal-txt" style="margin-top:12px">Don't have an account? <a onclick="wallTab('register',document.querySelectorAll('.wall-tab')[1])">Register free</a></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="wallRegister" style="display:none">
+      <div class="fr">
+        <div class="fg"><label>First Name</label><input type="text" id="wrFirst" placeholder="Rahul"></div>
+        <div class="fg"><label>Last Name</label><input type="text" id="wrLast" placeholder="Sharma"></div>
+      </div>
+      <div class="fg"><label>Email</label><input type="email" id="wrEmail" placeholder="you@email.com"></div>
+      <div class="fg"><label>Phone</label><input type="tel" id="wrPhone" placeholder="+91 98765 43210"></div>
+      <div class="fg"><label>Password</label><input type="password" id="wrPass" placeholder="Min 8 characters"></div>
+      <div class="loc-detect" onclick="detectLocation()">📍 Detect My Location (for nearby products)</div>
+      <div class="fg" id="locFieldWrap" style="display:none">
+        <label>Your City / Area</label>
+        <input type="text" id="wrCity" placeholder="e.g. Lucknow, Agra, Delhi…" readonly>
+      </div>
+      <div class="fg">
+        <label>I want to</label>
+        <select id="wrRole">
+          <option value="buyer">Buy products only</option>
+          <option value="both">Buy & Sell both</option>
+        </select>
+      </div>
+      <div class="legal-txt" style="margin-bottom:8px">By registering you agree to our <a href="#">Terms</a> & <a href="#">Legal Policy</a>. Only legal items allowed.</div>
+      <button class="btn-wall" onclick="doRegister()">Create Account</button>
+      <div class="legal-txt" style="margin-top:10px">Already have an account? <a onclick="wallTab('login',document.querySelectorAll('.wall-tab')[0])">Sign In</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ADMIN LOCK ========== -->
+<div class="lock-overlay hidden" id="lockOverlay">
+  <div class="lock-box">
+    <div class="lock-icon">🔐</div>
+    <div class="lock-title">Owner Admin Access</div>
+    <div class="lock-sub">यह panel सिर्फ website owner के लिए है।<br>अपना secret password दर्ज करें।</div>
+    <input class="lock-inp" type="password" id="lockInp" placeholder="••••••••" maxlength="32" onkeypress="if(event.key==='Enter')verifyLock()">
+    <div class="lock-msg" id="lockMsg"></div>
+    <button class="btn-lock" onclick="verifyLock()">🔓 Unlock Panel</button>
+    <div style="margin-top:14px"><button onclick="closeLock()" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;">✕ Cancel</button></div>
+  </div>
+</div>
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="modal-ov hidden" id="changePwdModal">
+  <div class="modal-box">
+    <div class="modal-title">🔑 Change Admin Password</div>
+    <div class="fg"><label>Current Password</label><input type="password" id="cpOld" placeholder="••••••••"></div>
+    <div class="fg"><label>New Password</label><input type="password" id="cpNew" placeholder="Min 6 characters"></div>
+    <div class="fg"><label>Confirm New Password</label><input type="password" id="cpNew2" placeholder="Repeat"></div>
+    <button class="btn-full" onclick="changeAdminPwd()">Save New Password</button>
+    <div style="text-align:center;margin-top:10px"><button onclick="document.getElementById('changePwdModal').classList.add('hidden')" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;">Cancel</button></div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="pay-modal-ov hidden" id="payModal">
+  <div class="pay-modal">
+    <div class="pay-title">💳 Complete Payment</div>
+    <div class="pay-sub">Choose your payment method</div>
+    <div class="pay-amount-box">
+      <div class="label">Total Amount</div>
+      <div class="amount" id="payAmount">₹0</div>
+      <div class="commission" id="payCommission"></div>
+    </div>
+    <div class="pay-methods">
+      <div class="pay-method selected" onclick="selectPay(this)"><div class="pm-icon">📱</div><div class="pm-name">UPI / GPay</div></div>
+      <div class="pay-method" onclick="selectPay(this)"><div class="pm-icon">💳</div><div class="pm-name">Card</div></div>
+      <div class="pay-method" onclick="selectPay(this)"><div class="pm-icon">🏦</div><div class="pm-name">Net Banking</div></div>
+      <div class="pay-method" onclick="selectPay(this)"><div class="pm-icon">💵</div><div class="pm-name">Cash on Delivery</div></div>
+    </div>
+    <div class="fg"><label>UPI ID / Card Number</label><input type="text" id="payInput" placeholder="yourname@upi or card number"></div>
+    <button class="btn-pay" onclick="confirmPayment()">Pay Now →</button>
+    <div style="text-align:center;margin-top:10px"><button onclick="document.getElementById('payModal').classList.add('hidden')" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;">Cancel</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toastMsg">Done!</span></div>
+
+<!-- ========== NAV ========== -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">True<span>Markt</span></div>
+  <div class="nav-search">
+    <input type="text" id="searchInp" placeholder="Search products near you…" onkeypress="if(event.key==='Enter')doSearch()">
+    <button onclick="doSearch()">🔍</button>
+  </div>
+  <div class="nav-loc" onclick="detectLocation()">📍 <span id="navLocText">Detect location</span></div>
+  <div class="nav-right">
+    <button class="admin-btn" onclick="openLock()">🔐 Admin</button>
+    <button class="btn-sell-nav" onclick="showPage('sell')">+ Sell</button>
+    <div class="nav-cart" onclick="showPage('cart')">🛒<span class="cart-badge" id="cartBadge">0</span></div>
+    <div class="profile-menu">
+      <div class="p-avatar" id="pAvatar" onclick="toggleDrop()">U</div>
+      <div class="p-drop" id="pDrop">
+        <a onclick="showPage('home')">🏠 Home</a>
+        <a onclick="showPage('sell')">📦 My Listings</a>
+        <a onclick="showPage('orders')">📋 My Orders</a>
+        <hr>
+        <a onclick="openLock()">⚙️ Admin Panel</a>
+        <hr>
+        <a class="danger" onclick="doLogout()">🚪 Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== HOME PAGE ========== -->
+<div class="page active" id="page-home">
+
+  <!-- Location Banner -->
+  <div class="loc-banner">
+    <div>📍 Showing products near: <strong id="locBannerText">All Locations</strong></div>
+    <button class="loc-change" onclick="detectLocation()">Change Location</button>
+  </div>
+
+  <!-- AD SLOT (Admin controlled) -->
+  <div id="adSlotTop" style="margin-top:12px;display:none"></div>
+
+  <!-- CATEGORIES -->
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-title">Browse Categories</div>
+      <div class="sec-link" onclick="filterCat('All')">View All →</div>
+    </div>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="filterCat('Electronics')"><div class="cat-icon">📱</div><div class="cat-name">Electronics</div></div>
+      <div class="cat-card" onclick="filterCat('Clothing')"><div class="cat-icon">👗</div><div class="cat-name">Clothing</div></div>
+      <div class="cat-card" onclick="filterCat('Grocery')"><div class="cat-icon">🛒</div><div class="cat-name">Grocery</div></div>
+      <div class="cat-card" onclick="filterCat('Home')"><div class="cat-icon">🏠</div><div class="cat-name">Home</div></div>
+      <div class="cat-card" onclick="filterCat('Books')"><div class="cat-icon">📚</div><div class="cat-name">Books</div></div>
+      <div class="cat-card" onclick="filterCat('Sports')"><div class="cat-icon">⚽</div><div class="cat-name">Sports</div></div>
+      <div class="cat-card" onclick="filterCat('Agriculture')"><div class="cat-icon">🌾</div><div class="cat-name">Agriculture</div></div>
+      <div class="cat-card" onclick="filterCat('Handicraft')"><div class="cat-icon">🎨</div><div class="cat-name">Handicraft</div></div>
+      <div class="cat-card" onclick="filterCat('Jewellery')"><div class="cat-icon">💎</div><div class="cat-name">Jewellery</div></div>
+      <div class="cat-card" onclick="filterCat('Vehicles')"><div class="cat-icon">🚗</div><div class="cat-name">Vehicles</div></div>
+      <div class="cat-card" onclick="filterCat('Food')"><div class="cat-icon">🍎</div><div class="cat-name">Food</div></div>
+      <div class="cat-card" onclick="filterCat('All')"><div class="cat-icon">🛍️</div><div class="cat-name">All Items</div></div>
+    </div>
+  </div>
+
+  <!-- NEARBY PRODUCTS -->
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-title">📍 Products Near You</div>
+      <div class="sec-link" onclick="filterCat('All')">See All</div>
+    </div>
+    <div class="prod-grid" id="nearbyGrid"></div>
+  </div>
+
+  <!-- AD SLOT MIDDLE -->
+  <div id="adSlotMid" style="padding:0 16px 8px;display:none"></div>
+
+  <!-- ALL PRODUCTS -->
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-title">🛍️ All Products</div>
+      <div class="sec-link" id="filterLabel">All Categories</div>
+    </div>
+    <div class="prod-grid" id="allProdsGrid"></div>
+  </div>
+
+  <footer style="background:#0D1117;color:rgba(255,255,255,.65);padding:32px 20px;margin-top:48px;text-align:center;font-size:13px;">
+    <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;margin-bottom:8px;">True<span style="color:#00C896">Markt</span></div>
+    <div style="margin-bottom:12px;">World's Trusted Legal Marketplace — Buy & Sell Near You</div>
+    <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
+      <a href="#" style="color:inherit">About</a><a href="#" style="color:inherit">Terms</a><a href="#" style="color:inherit">Privacy</a><a href="#" style="color:inherit">Contact</a><a href="#" style="color:inherit">Report Fraud</a>
+    </div>
+    <div style="font-size:11px;color:rgba(255,255,255,.4);">© 2026 TrueMarkt.com – All Rights Reserved</div>
+  </footer>
+</div>
+
+<!-- ========== SELL PAGE ========== -->
+<div class="page" id="page-sell">
+  <div class="sell-wrap">
+    <div class="sell-card">
+      <div class="sell-title">📦 List Your Product</div>
+      <div class="sell-sub">Only legal items allowed. Your listing will be reviewed before going live.</div>
+
+      <div class="fg"><label>Product Name *</label><input type="text" id="sName" placeholder="e.g. Samsung Galaxy A54"></div>
+      <div class="fr">
+        <div class="fg"><label>Category *</label>
+          <select id="sCat">
+            <option>Electronics</option><option>Clothing</option><option>Grocery</option>
+            <option>Home</option><option>Books</option><option>Sports</option>
+            <option>Agriculture</option><option>Handicraft</option><option>Jewellery</option>
+            <option>Vehicles</option><option>Food</option>
+          </select>
+        </div>
+        <div class="fg"><label>Condition *</label>
+          <select id="sCond"><option>New</option><option>Like New</option><option>Good</option><option>Fair</option></select>
+        </div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>Price (₹) *</label><input type="number" id="sPrice" placeholder="0"></div>
+        <div class="fg"><label>Stock Qty *</label><input type="number" id="sQty" placeholder="1" value="1"></div>
+      </div>
+      <div class="fg"><label>Description *</label><textarea id="sDesc" rows="3" style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;resize:vertical;outline:none;" placeholder="Describe your product…"></textarea></div>
+      <div class="fg"><label>Product Emoji / Icon</label><input type="text" id="sEmoji" placeholder="📱 or leave blank for 📦"></div>
+      <div class="fg"><label>Your Location *</label><input type="text" id="sLoc" placeholder="e.g. Lucknow, UP" id="sLoc"></div>
+
+      <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:14px;margin-bottom:16px;font-size:13px;">
+        <strong>⚖️ Legal Declaration:</strong> I confirm this product is 100% legal, genuine, and I have full right to sell it. Illegal items will result in permanent ban.
+        <div style="margin-top:8px;display:flex;align-items:center;gap:8px;"><input type="checkbox" id="sLegal"><label for="sLegal" style="font-weight:600;cursor:pointer;">I agree & confirm</label></div>
+      </div>
+      <button class="btn-wall" onclick="doListProduct()">Submit for Review →</button>
+      <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;">Your product will go live after Admin approval.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PRODUCT DETAIL ========== -->
+<div class="page" id="page-detail">
+  <div class="detail-wrap">
+    <div class="detail-img" id="detailImg">📦</div>
+    <div class="detail-info">
+      <div style="margin-bottom:8px"><span class="prod-badge bv" id="detailBadge">✅ Verified</span></div>
+      <div class="detail-name" id="detailName">Product</div>
+      <div class="detail-meta" id="detailCat">Category</div>
+      <div class="detail-loc">📍 <span id="detailLoc">Location</span> • <span id="detailDist"></span></div>
+      <div class="detail-price" id="detailPrice">₹0</div>
+      <div class="detail-acts">
+        <button class="btn-buynow" onclick="buyNow()">Buy Now</button>
+        <button class="btn-addcart" onclick="addToCartDetail()">Add to Cart</button>
+      </div>
+      <div class="detail-features">
+        <div class="df-row">🔒 Secure payment — UPI, Card, Net Banking, COD</div>
+        <div class="df-row">✅ Seller identity verified by TrueMarkt</div>
+        <div class="df-row">↩️ 7-day easy return policy</div>
+        <div class="df-row">📦 Delivery tracked end-to-end</div>
+        <div class="df-row">⚖️ 100% legal & compliant transaction</div>
+      </div>
+      <div class="seller-box">
+        <div class="seller-avatar" id="sellerAvatar">S</div>
+        <div class="seller-info">
+          <div class="name" id="sellerName">Seller Name</div>
+          <div class="loc" id="sellerLoc">📍 Location</div>
+        </div>
+        <button class="btn-msg" onclick="showToast('Message sent to seller! 📩')">Message</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CART PAGE ========== -->
+<div class="page" id="page-cart">
+  <div class="cart-wrap">
+    <div>
+      <div class="cart-title">🛒 Your Cart</div>
+      <div id="cartItemsEl"></div>
+    </div>
+    <div class="cart-summary">
+      <div class="cs-title">Order Summary</div>
+      <div class="cs-row"><span>Subtotal</span><span id="cSubtotal">₹0</span></div>
+      <div class="cs-row"><span>Platform Fee</span><span id="cFee">₹0</span></div>
+      <div class="cs-row"><span>Delivery</span><span>FREE</span></div>
+      <div class="cs-row total"><span>Total</span><span id="cTotal">₹0</span></div>
+      <button class="btn-checkout" onclick="proceedCheckout()">Proceed to Pay →</button>
+      <div class="pay-icons">
+        <div class="pay-icon">UPI</div>
+        <div class="pay-icon">GPay</div>
+        <div class="pay-icon">Card</div>
+        <div class="pay-icon">COD</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;">🔒 256-bit encrypted checkout</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ORDERS PAGE ========== -->
+<div class="page" id="page-orders">
+  <div class="orders-wrap">
+    <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:20px;">📋 My Orders</div>
+    <div id="ordersEl">
+      <div style="text-align:center;padding:60px;color:var(--muted);">
+        <div style="font-size:56px;margin-bottom:12px">📋</div>
+        <div style="font-size:15px;font-weight:600">No orders yet</div>
+        <div style="font-size:13px;margin-top:6px">Start shopping on TrueMarkt!</div>
+        <button class="btn-wall" style="margin-top:16px;width:auto;padding:10px 24px" onclick="showPage('home')">Browse Products</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ADMIN PANEL ========== -->
+<div class="page" id="page-admin">
+  <div class="admin-wrap">
+    <div class="admin-side">
+      <h2>⚙️ Admin Panel</h2>
+      <div class="ami active" onclick="aTab('dashboard',this)">📊 Dashboard</div>
+      <div class="ami" onclick="aTab('users',this)">👥 Users</div>
+      <div class="ami" onclick="aTab('products',this)">📦 Products</div>
+      <div class="ami" onclick="aTab('orders',this)">📋 Orders</div>
+      <div class="ami" onclick="aTab('ads',this)">📢 Ad Manager</div>
+      <div class="ami" onclick="aTab('commission',this)">💰 Commission</div>
+      <div class="ami" onclick="aTab('reports',this)">🚨 Reports</div>
+      <div class="ami" onclick="aTab('settings',this)">⚙️ Settings</div>
+      <div class="ami" onclick="lockAdmin()" style="margin-top:20px;color:#ff6b6b;">🔒 Lock Panel</div>
+      <div class="ami" onclick="showPage('home')">🏠 Back to Site</div>
+    </div>
+
+    <div class="admin-main">
+
+      <!-- DASHBOARD -->
+      <div id="atab-dashboard">
+        <div class="admin-h">📊 Dashboard</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-val" id="aSUsers">1</div><div class="stat-sub">Registered</div></div>
+          <div class="stat-card"><div class="stat-label">Products</div><div class="stat-val" id="aSProds">5</div><div class="stat-sub">2 pending review</div></div>
+          <div class="stat-card"><div class="stat-label">Orders</div><div class="stat-val" id="aSOrders">0</div><div class="stat-sub">₹0 revenue</div></div>
+          <div class="stat-card"><div class="stat-label">Commission Earned</div><div class="stat-val" id="aSComm">₹0</div><div class="stat-sub">This month</div></div>
+          <div class="stat-card"><div class="stat-label">Active Ads</div><div class="stat-val" id="aSAds">1</div><div class="stat-sub">Running now</div></div>
+          <div class="stat-card"><div class="stat-label">Fraud Reports</div><div class="stat-val">0</div><div class="stat-sub">All clear ✅</div></div>
+        </div>
+        <div class="a-section">
+          <h3>⚡ Quick Actions</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="abtn ab-approve" style="padding:8px 16px;font-size:13px" onclick="aTab('products',null)">Review Pending Products</button>
+            <button class="abtn ab-view" style="padding:8px 16px;font-size:13px" onclick="aTab('ads',null)">Manage Ads</button>
+            <button class="abtn ab-warn" style="padding:8px 16px;font-size:13px" onclick="aTab('commission',null)">Commission Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div id="atab-users" style="display:none">
+        <div class="admin-h">👥 User Management</div>
+        <div class="a-section">
+          <h3>All Registered Users</h3>
+          <div style="overflow-x:auto"><table class="a-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Location</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="aUsersBody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div id="atab-products" style="display:none">
+        <div class="admin-h">📦 Product Management</div>
+        <div class="a-section">
+          <h3>All Products (Approve/Reject)</h3>
+          <div style="overflow-x:auto"><table class="a-table"><thead><tr><th>Product</th><th>Seller</th><th>Price</th><th>Location</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead><tbody id="aProdsBody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div id="atab-orders" style="display:none">
+        <div class="admin-h">📋 Order Management</div>
+        <div class="a-section">
+          <h3>All Orders</h3>
+          <div style="overflow-x:auto"><table class="a-table"><thead><tr><th>Order ID</th><th>Buyer</th><th>Product</th><th>Amount</th><th>Commission</th><th>Status</th></tr></thead><tbody id="aOrdersBody"><tr><td colspan="6" style="text-align:center;padding:32px;color:var(--muted)">No orders yet</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- AD MANAGER -->
+      <div id="atab-ads" style="display:none">
+        <div class="admin-h">📢 Ad Manager</div>
+        <div class="a-section">
+          <h3>Create New Ad</h3>
+          <div class="fr" style="margin-bottom:12px">
+            <div class="fg"><label>Ad Title</label><input type="text" id="adTitle" placeholder="e.g. Best Deals on Phones"></div>
+            <div class="fg"><label>Ad Subtitle</label><input type="text" id="adSub" placeholder="e.g. Up to 40% off"></div>
+          </div>
+          <div class="fr" style="margin-bottom:12px">
+            <div class="fg"><label>Button Text</label><input type="text" id="adBtn" placeholder="Shop Now"></div>
+            <div class="fg"><label>Ad Position</label><select id="adPos"><option value="top">Top of Homepage</option><option value="mid">Middle of Homepage</option><option value="both">Both</option></select></div>
+          </div>
+          <div class="fg"><label>Ad Fee Charged to Advertiser (₹)</label><input type="number" id="adFee" placeholder="e.g. 500"></div>
+          <button class="btn-wall" style="width:auto;padding:10px 24px" onclick="createAd()">Publish Ad →</button>
+        </div>
+        <div class="a-section">
+          <h3>Active Ads</h3>
+          <div id="activeAdsList">
+            <div class="ad-manager">
+              <div class="ad-manager-head"><span>Ad #1 — Default</span><span class="sbadge s-active">Active</span></div>
+              <div class="ad-manager-body">
+                <div class="ad-preview"><div class="ad-lbl">AD</div><h4>Sell Anything Near You!</h4><p>Join TrueMarkt — India's trusted local marketplace</p></div>
+                <div style="display:flex;gap:8px"><button class="abtn ab-reject" onclick="showToast('Ad removed')">Remove</button><button class="abtn ab-view">Analytics</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMMISSION -->
+      <div id="atab-commission" style="display:none">
+        <div class="admin-h">💰 Commission Settings</div>
+        <div class="a-section">
+          <h3>Platform Commission</h3>
+          <div style="background:#f0f4ff;border-radius:10px;padding:14px;margin-bottom:16px;font-size:13px;color:var(--primary);">
+            💡 Commission is automatically deducted from each sale and added to your earnings.
+          </div>
+          <div class="commission-box">
+            <div class="fg"><label>Default Commission (%)</label><input type="number" id="commPct" value="2.5" step="0.1" min="0" max="20"></div>
+            <div class="fg"><label>Minimum Commission (₹)</label><input type="number" id="commMin" value="2" min="0"></div>
+            <div class="fg"><label>Electronics Commission (%)</label><input type="number" value="3.0" step="0.1"></div>
+            <div class="fg"><label>Grocery Commission (%)</label><input type="number" value="1.5" step="0.1"></div>
+            <div class="fg"><label>Vehicles Commission (%)</label><input type="number" value="5.0" step="0.1"></div>
+            <div class="fg"><label>Ad Listing Fee (₹/week)</label><input type="number" id="adListFee" value="99"></div>
+          </div>
+          <button class="btn-wall" style="width:auto;padding:10px 24px;margin-top:8px" onclick="saveCommission()">Save Commission Settings</button>
+        </div>
+        <div class="a-section">
+          <h3>Your Earnings</h3>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Total Earned</div><div class="stat-val" id="earnTotal">₹0</div><div class="stat-sub">All time</div></div>
+            <div class="stat-card"><div class="stat-label">This Month</div><div class="stat-val">₹0</div><div class="stat-sub">June 2026</div></div>
+            <div class="stat-card"><div class="stat-label">Ad Revenue</div><div class="stat-val">₹0</div><div class="stat-sub">All time</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div id="atab-reports" style="display:none">
+        <div class="admin-h">🚨 Fraud Reports</div>
+        <div class="a-section">
+          <h3>Reported Items</h3>
+          <table class="a-table"><thead><tr><th>Report ID</th><th>By</th><th>Against</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead><tbody><tr><td colspan="6" style="text-align:center;padding:32px;color:var(--muted)">No fraud reports — All clear ✅</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="atab-settings" style="display:none">
+        <div class="admin-h">⚙️ Site Settings</div>
+        <div class="a-section">
+          <h3>🔐 Security</h3>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Admin Panel का password बदलें — सिर्फ आप जानते हैं यह।</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn-wall" style="width:auto;padding:9px 20px" onclick="document.getElementById('changePwdModal').classList.remove('hidden')">🔑 Change Admin Password</button>
+            <button onclick="lockAdmin()" style="padding:9px 20px;background:#fee2e2;color:#991b1b;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">🔒 Lock Panel Now</button>
+          </div>
+        </div>
+        <div class="a-section">
+          <h3>🌐 General</h3>
+          <div class="fg"><label>Site Name</label><input type="text" value="TrueMarkt"></div>
+          <div class="fg"><label>Contact Email</label><input type="text" value="admin@truemarkt.com"></div>
+          <div class="fg"><label>Support Phone</label><input type="text" placeholder="+91-XXXXXXXXXX"></div>
+          <button class="btn-wall" style="width:auto;padding:9px 20px" onclick="showToast('Settings saved! ✅')">Save</button>
+        </div>
+        <div class="a-section">
+          <h3>🔒 Platform Controls</h3>
+          <div class="toggle-row"><div><div class="toggle-label">Allow New Registrations</div><div class="toggle-desc">New users can sign up</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><div><div class="toggle-label">Allow Product Listings</div><div class="toggle-desc">Users can submit products</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><div><div class="toggle-label">Enable Purchases</div><div class="toggle-desc">Buyers can checkout</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><div><div class="toggle-label">Show Location-Based Products</div><div class="toggle-desc">Nearby products shown first</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><div><div class="toggle-label">Fraud Detection</div><div class="toggle-desc">Auto flag suspicious activity</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><div><div class="toggle-label">Maintenance Mode</div><div class="toggle-desc">Site shows maintenance page</div></div><div class="sw" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="a-section">
+          <h3>📋 Legal & Compliance</h3>
+          <div class="fg"><label>Banned Keywords (comma separated)</label><input type="text" placeholder="weapons, drugs, stolen…"></div>
+          <div class="fg"><label>Max Product Price Allowed (₹)</label><input type="number" value="10000000"></div>
+          <button class="btn-wall" style="width:auto;padding:9px 20px" onclick="showToast('Legal settings saved! ✅')">Save</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ ADMIN LOCK ============
+let ADMIN_PWD = 'TrueMarkt@Owner2024';
+let adminUnlocked = false;
+let lockFails = 0;
+let lockoutUntil = 0;
+
+function openLock(){
+  if(adminUnlocked){showPage('admin');return;}
+  document.getElementById('lockOverlay').classList.remove('hidden');
+  document.getElementById('lockInp').value='';
+  document.getElementById('lockMsg').textContent='';
+  setTimeout(()=>document.getElementById('lockInp').focus(),200);
+}
+function closeLock(){document.getElementById('lockOverlay').classList.add('hidden');}
+function verifyLock(){
+  const now=Date.now();
+  if(now<lockoutUntil){document.getElementById('lockMsg').textContent=`⏳ ${Math.ceil((lockoutUntil-now)/1000)}s बाद try करें`;return;}
+  const v=document.getElementById('lockInp').value;
+  if(v===ADMIN_PWD){
+    adminUnlocked=true;lockFails=0;
+    document.getElementById('lockOverlay').classList.add('hidden');
+    showPage('admin');showToast('✅ Admin Panel Unlocked!');
+  } else {
+    lockFails++;
+    const inp=document.getElementById('lockInp');
+    inp.classList.add('err');inp.value='';
+    setTimeout(()=>inp.classList.remove('err'),400);
+    if(lockFails>=5){lockoutUntil=Date.now()+60000;lockFails=0;document.getElementById('lockMsg').textContent='🚨 60s Lockout!';
+    }else{document.getElementById('lockMsg').textContent=`❌ गलत password। ${5-lockFails} मौके बचे।`;}
+  }
+}
+function lockAdmin(){adminUnlocked=false;showPage('home');showToast('🔒 Admin Panel Locked');}
+function changeAdminPwd(){
+  const o=document.getElementById('cpOld').value;
+  const n=document.getElementById('cpNew').value;
+  const n2=document.getElementById('cpNew2').value;
+  if(o!==ADMIN_PWD){showToast('❌ Current password गलत है!');return;}
+  if(n.length<6){showToast('Password कम से कम 6 characters');return;}
+  if(n!==n2){showToast('❌ Passwords match नहीं करते!');return;}
+  ADMIN_PWD=n;document.getElementById('changePwdModal').classList.add('hidden');
+  showToast('✅ Admin password बदल दिया गया!');
+}
+
+// ============ DATA ============
+let currentUser=null;
+let cart=[];
+let currentProd=null;
+let orders=[];
+let commissionPct=2.5;
+let totalCommissionEarned=0;
+let userLocation={city:'',lat:null,lng:null};
+
+const PRODUCTS=[
+  {id:1,name:'Samsung Galaxy A54',price:28999,seller:'RaviTech',sellerCity:'Lucknow',cat:'Electronics',emoji:'📱',lat:26.84,lng:80.94,badge:'verified',status:'approved'},
+  {id:2,name:'Handwoven Silk Saree',price:4500,seller:'CraftIndia',sellerCity:'Varanasi',cat:'Clothing',emoji:'👗',lat:25.31,lng:83.00,badge:'verified',status:'approved'},
+  {id:3,name:'Amul Chips Pack (10pcs)',price:150,seller:'KiranaHub',sellerCity:'Agra',cat:'Grocery',emoji:'🍟',lat:27.17,lng:78.00,badge:'new',status:'approved'},
+  {id:4,name:'Wooden Study Table',price:8999,seller:'WoodWorks',sellerCity:'Jaipur',cat:'Home',emoji:'🪑',lat:26.91,lng:75.78,badge:'verified',status:'approved'},
+  {id:5,name:'Cricket Bat – Full Size',price:1299,seller:'SportZone',sellerCity:'Delhi',cat:'Sports',emoji:'🏏',lat:28.61,lng:77.20,badge:'verified',status:'approved'},
+];
+
+let allProds=[...PRODUCTS];
+let allUsers=[];
+
+// ============ LOCATION ============
+function detectLocation(){
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(pos=>{
+      userLocation.lat=pos.coords.latitude;
+      userLocation.lng=pos.coords.longitude;
+      // Reverse geocode estimate
+      userLocation.city='Your Area';
+      document.getElementById('navLocText').textContent='📍 Detected';
+      document.getElementById('locBannerText').textContent='Your Current Location';
+      if(document.getElementById('wrCity')) document.getElementById('wrCity').value='Detected Location';
+      document.getElementById('locFieldWrap').style.display='block';
+      renderAllProds();
+      showToast('📍 Location detected! Showing nearby products first.');
+    },()=>{
+      showToast('📍 Please enter city manually');
+      document.getElementById('locFieldWrap').style.display='block';
+    });
+  }
+}
+
+function calcDist(lat1,lng1,lat2,lng2){
+  if(!lat1||!lat2)return 9999;
+  const R=6371;
+  const dLat=(lat2-lat1)*Math.PI/180;
+  const dLng=(lng2-lng1)*Math.PI/180;
+  const a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+function getDistLabel(p){
+  if(!userLocation.lat)return '';
+  const d=calcDist(userLocation.lat,userLocation.lng,p.lat,p.lng);
+  if(d<1)return '<1 km';
+  if(d<1000)return Math.round(d)+' km';
+  return Math.round(d)+' km away';
+}
+
+function sortByDistance(list){
+  if(!userLocation.lat)return list;
+  return [...list].sort((a,b)=>{
+    const da=calcDist(userLocation.lat,userLocation.lng,a.lat,a.lng);
+    const db=calcDist(userLocation.lat,userLocation.lng,b.lat,b.lng);
+    return da-db;
+  });
+}
+
+// ============ RENDER PRODUCTS ============
+function renderProds(list,gridId){
+  const g=document.getElementById(gridId);
+  const approved=list.filter(p=>p.status==='approved');
+  if(!approved.length){
+    g.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--muted)"><div style="font-size:48px">🔍</div><div style="font-size:15px;font-weight:600;margin-top:10px">No products found</div></div>';
+    return;
+  }
+  g.innerHTML=approved.map(p=>{
+    const dist=getDistLabel(p);
+    return `<div class="prod-card" onclick="openProd(${p.id})">
+      <div class="prod-img-box">${p.emoji}${dist?`<div class="prod-dist">📍 ${dist}</div>`:''}${p.isAd?'<div class="prod-ad-tag">AD</div>':''}</div>
+      <div class="prod-info">
+        <span class="prod-badge ${p.badge==='verified'?'bv':'bn'}">${p.badge==='verified'?'✅ Verified':'🆕 New'}</span>
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-loc">📍 ${p.sellerCity}</div>
+        <div><span class="prod-price">₹${p.price.toLocaleString()}</span></div>
+        <div class="prod-acts">
+          <button class="btn-buy-sm" onclick="event.stopPropagation();addCart(${p.id})">🛒 Cart</button>
+          <button class="btn-cart-sm" onclick="event.stopPropagation();openProd(${p.id});setTimeout(buyNow,100)">Buy</button>
+          <button class="btn-wish-sm" onclick="event.stopPropagation();showToast('❤️ Saved!')">❤️</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAllProds(cat){
+  let list=cat&&cat!=='All'?allProds.filter(p=>p.cat===cat):allProds;
+  list=sortByDistance(list);
+  // Nearby = within 100km (or all if no location)
+  const nearby=userLocation.lat?list.filter(p=>calcDist(userLocation.lat,userLocation.lng,p.lat,p.lng)<100):list.slice(0,3);
+  renderProds(nearby,'nearbyGrid');
+  renderProds(list,'allProdsGrid');
+}
+
+function filterCat(cat){
+  document.getElementById('filterLabel').textContent=cat==='All'?'All Categories':cat;
+  renderAllProds(cat);
+  document.getElementById('allProdsGrid').scrollIntoView({behavior:'smooth'});
+}
+
+function doSearch(){
+  const q=document.getElementById('searchInp').value.toLowerCase().trim();
+  if(!q){renderAllProds();return;}
+  const res=sortByDistance(allProds.filter(p=>p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)||p.sellerCity.toLowerCase().includes(q)));
+  renderProds(res,'nearbyGrid');
+  renderProds(res,'allProdsGrid');
+}
+
+// ============ PRODUCT DETAIL ============
+function openProd(id){
+  const p=allProds.find(x=>x.id===id);
+  if(!p)return;
+  currentProd=p;
+  const imgEl=document.getElementById('detailImg');
+  imgEl.textContent=p.emoji;
+  document.getElementById('detailName').textContent=p.name;
+  document.getElementById('detailBadge').textContent=p.badge==='verified'?'✅ Verified':'🆕 New';
+  document.getElementById('detailCat').textContent=p.cat+' • Condition: New';
+  document.getElementById('detailLoc').textContent=p.sellerCity;
+  const dist=getDistLabel(p);
+  document.getElementById('detailDist').textContent=dist?dist+' from you':'';
+  document.getElementById('detailPrice').innerHTML='₹'+p.price.toLocaleString();
+  document.getElementById('sellerAvatar').textContent=p.seller.charAt(0);
+  document.getElementById('sellerName').textContent=p.seller;
+  document.getElementById('sellerLoc').textContent='📍 '+p.sellerCity;
+  showPage('detail');
+}
+function addToCartDetail(){if(currentProd)addCart(currentProd.id);}
+function buyNow(){
+  if(currentProd){
+    addCart(currentProd.id);
+    showPage('cart');
+  }
+}
+
+// ============ CART ============
+function addCart(id){
+  const p=allProds.find(x=>x.id===id);
+  if(!p)return;
+  const ex=cart.find(c=>c.id===id);
+  if(ex)ex.qty++;
+  else cart.push({...p,qty:1});
+  updateCartBadge();
+  showToast(`${p.emoji} ${p.name} — Cart में जोड़ा!`);
+}
+function updateCartBadge(){
+  const c=cart.reduce((a,b)=>a+b.qty,0);
+  document.getElementById('cartBadge').textContent=c;
+  document.getElementById('aSOrders').textContent=orders.length;
+}
+function renderCart(){
+  const el=document.getElementById('cartItemsEl');
+  if(!cart.length){
+    el.innerHTML='<div style="text-align:center;padding:60px;color:var(--muted)"><div style="font-size:56px">🛒</div><div style="font-size:15px;font-weight:600;margin-top:10px">Cart खाली है</div><button class="btn-wall" style="margin-top:14px;width:auto;padding:10px 24px" onclick="showPage(\'home\')">Shopping करें</button></div>';
+    document.getElementById('cSubtotal').textContent='₹0';
+    document.getElementById('cFee').textContent='₹0';
+    document.getElementById('cTotal').textContent='₹0';
+    return;
+  }
+  let sub=0;
+  el.innerHTML=cart.map(item=>{
+    sub+=item.price*item.qty;
+    return `<div class="cart-item">
+      <div class="ci-img">${item.emoji}</div>
+      <div class="ci-info">
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-loc">📍 ${item.sellerCity}</div>
+        <div class="qty-ctrl">
+          <div class="qty-btn" onclick="chgQty(${item.id},-1)">−</div>
+          <div class="qty-val">${item.qty}</div>
+          <div class="qty-btn" onclick="chgQty(${item.id},1)">+</div>
+          <button onclick="rmCart(${item.id})" style="margin-left:8px;background:none;border:none;color:var(--danger);font-size:12px;font-weight:700;cursor:pointer">Remove</button>
+        </div>
+      </div>
+      <div class="ci-price">₹${(item.price*item.qty).toLocaleString()}</div>
+    </div>`;
+  }).join('');
+  const fee=Math.max(2,Math.round(sub*commissionPct/100));
+  document.getElementById('cSubtotal').textContent='₹'+sub.toLocaleString();
+  document.getElementById('cFee').textContent='₹'+fee;
+  document.getElementById('cTotal').textContent='₹'+(sub).toLocaleString();
+}
+function chgQty(id,d){
+  const i=cart.find(c=>c.id===id);
+  if(!i)return;
+  i.qty+=d;
+  if(i.qty<=0)cart=cart.filter(c=>c.id!==id);
+  updateCartBadge();renderCart();
+}
+function rmCart(id){cart=cart.filter(c=>c.id!==id);updateCartBadge();renderCart();}
+
+function proceedCheckout(){
+  if(!cart.length){showToast('Cart खाली है!');return;}
+  const sub=cart.reduce((a,b)=>a+b.price*b.qty,0);
+  const fee=Math.max(2,Math.round(sub*commissionPct/100));
+  document.getElementById('payAmount').textContent='₹'+sub.toLocaleString();
+  document.getElementById('payCommission').textContent=`Platform fee: ₹${fee} (${commissionPct}%)`;
+  document.getElementById('payModal').classList.remove('hidden');
+}
+function selectPay(el){document.querySelectorAll('.pay-method').forEach(m=>m.classList.remove('selected'));el.classList.add('selected');}
+function confirmPayment(){
+  const sub=cart.reduce((a,b)=>a+b.price*b.qty,0);
+  const fee=Math.max(2,Math.round(sub*commissionPct/100));
+  totalCommissionEarned+=fee;
+  document.getElementById('aSComm').textContent='₹'+totalCommissionEarned;
+  document.getElementById('earnTotal').textContent='₹'+totalCommissionEarned;
+  // Add to orders
+  const orderId='TM'+Date.now().toString().slice(-6);
+  const orderItems=[...cart];
+  orders.push({id:orderId,items:orderItems,total:sub,fee,status:'Placed',date:new Date().toLocaleDateString()});
+  document.getElementById('aSOrders').textContent=orders.length;
+  renderOrders();
+  cart=[];updateCartBadge();renderCart();
+  document.getElementById('payModal').classList.add('hidden');
+  showToast('🎉 Order placed! Payment successful!');
+  showPage('orders');
+  renderAdminOrders();
+}
+
+// ============ ORDERS ============
+function renderOrders(){
+  const el=document.getElementById('ordersEl');
+  if(!orders.length){el.innerHTML='<div style="text-align:center;padding:60px;color:var(--muted)"><div style="font-size:56px">📋</div><div style="font-size:15px;font-weight:600;margin-top:10px">No orders yet</div><button class="btn-wall" style="margin-top:14px;width:auto;padding:10px 24px" onclick="showPage(\'home\')">Browse Products</button></div>';return;}
+  el.innerHTML=orders.map(o=>`
+    <div class="order-card">
+      <div class="order-head">
+        <div class="order-id">Order #${o.id} • ${o.date}</div>
+        <span class="order-status os-placed">${o.status}</span>
+      </div>
+      ${o.items.map(i=>`<div class="order-item"><div class="oi-img">${i.emoji}</div><div><div class="oi-name">${i.name}</div><div style="font-size:11px;color:var(--muted)">Qty: ${i.qty} • ${i.sellerCity}</div></div><div class="oi-price">₹${(i.price*i.qty).toLocaleString()}</div></div>`).join('')}
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:13px;font-weight:700">
+        <span style="color:var(--muted)">Total Paid</span><span style="color:var(--primary)">₹${o.total.toLocaleString()}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============ AUTH ============
+function wallTab(tab,el){
+  document.querySelectorAll('.wall-tab').forEach(t=>t.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.getElementById('wallLogin').style.display=tab==='login'?'block':'none';
+  document.getElementById('wallRegister').style.display=tab==='register'?'block':'none';
+}
+function doLogin(){
+  const e=document.getElementById('wlEmail').value.trim();
+  const p=document.getElementById('wlPass').value;
+  if(!e||!p){showToast('Email और Password दर्ज करें');return;}
+  // Check if admin
+  if(e==='admin@truemarkt.com'&&p===ADMIN_PWD){
+    currentUser={name:'Admin Owner',email:e,role:'admin',city:'HQ'};
+    loginSuccess();adminUnlocked=true;showPage('admin');return;
+  }
+  // Find existing user
+  const found=allUsers.find(u=>u.email===e);
+  if(found){currentUser=found;loginSuccess();}
+  else{showToast('❌ Account नहीं मिला। Register करें।');}
+}
+function doRegister(){
+  const f=document.getElementById('wrFirst').value.trim();
+  const l=document.getElementById('wrLast').value.trim();
+  const e=document.getElementById('wrEmail').value.trim();
+  const ph=document.getElementById('wrPhone').value.trim();
+  const p=document.getElementById('wrPass').value;
+  const city=document.getElementById('wrCity')?document.getElementById('wrCity').value||'India':'India';
+  const role=document.getElementById('wrRole').value;
+  if(!f||!l||!e||!ph||!p){showToast('सभी fields भरें');return;}
+  if(p.length<8){showToast('Password कम से कम 8 characters का होना चाहिए');return;}
+  if(allUsers.find(u=>u.email===e)){showToast('❌ यह email पहले से registered है');return;}
+  currentUser={name:f+' '+l,email:e,phone:ph,role,city,lat:userLocation.lat,lng:userLocation.lng};
+  allUsers.push(currentUser);
+  addUserToAdmin(currentUser);
+  document.getElementById('aSUsers').textContent=allUsers.length+1;
+  loginSuccess();
+}
+function loginSuccess(){
+  document.getElementById('loginWall').classList.add('hidden');
+  document.getElementById('pAvatar').textContent=currentUser.name.charAt(0).toUpperCase();
+  showToast('🎉 Welcome, '+currentUser.name+'!');
+  renderAllProds();
+}
+function doLogout(){
+  currentUser=null;adminUnlocked=false;
+  document.getElementById('loginWall').classList.remove('hidden');
+  document.getElementById('pDrop').classList.remove('open');
+  showToast('Logged out successfully');
+}
+
+// ============ SELL ============
+function doListProduct(){
+  if(!currentUser){showToast('पहले login करें');return;}
+  const name=document.getElementById('sName').value.trim();
+  const price=parseInt(document.getElementById('sPrice').value)||0;
+  const cat=document.getElementById('sCat').value;
+  const cond=document.getElementById('sCond').value;
+  const desc=document.getElementById('sDesc').value.trim();
+  const emoji=document.getElementById('sEmoji').value.trim()||'📦';
+  const loc=document.getElementById('sLoc').value.trim()||currentUser.city||'India';
+  const legal=document.getElementById('sLegal').checked;
+  if(!name||!price){showToast('Product का नाम और price दर्ज करें');return;}
+  if(!legal){showToast('⚖️ Legal declaration पर tick करें');return;}
+  const newP={id:allProds.length+100,name,price,seller:currentUser.name,sellerCity:loc,cat,emoji:emoji.length<=2?emoji:'📦',badge:'new',status:'pending',lat:currentUser.lat||26.84,lng:currentUser.lng||80.94,cond,desc};
+  allProds.push(newP);
+  addProdToAdmin(newP);
+  document.getElementById('aSProds').textContent=allProds.length;
+  ['sName','sPrice','sDesc','sEmoji','sLoc'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('sLegal').checked=false;
+  showToast('✅ Product submit हो गया! Admin approval के बाद live होगा।');
+  showPage('home');
+}
+
+// ============ ADS ============
+function createAd(){
+  const title=document.getElementById('adTitle').value.trim();
+  const sub=document.getElementById('adSub').value.trim();
+  const btn=document.getElementById('adBtn').value.trim()||'Shop Now';
+  const pos=document.getElementById('adPos').value;
+  const fee=document.getElementById('adFee').value||0;
+  if(!title){showToast('Ad title दर्ज करें');return;}
+  const adHTML=`<div class="ad-slot"><div><div class="ad-label">AD</div><h3>${title}</h3><p>${sub}</p></div><button class="ad-slot-btn">${btn}</button></div>`;
+  if(pos==='top'||pos==='both'){document.getElementById('adSlotTop').innerHTML=adHTML;document.getElementById('adSlotTop').style.display='block';}
+  if(pos==='mid'||pos==='both'){document.getElementById('adSlotMid').innerHTML=adHTML;document.getElementById('adSlotMid').style.display='block';}
+  const list=document.getElementById('activeAdsList');
+  const n=document.createElement('div');
+  n.className='ad-manager';
+  n.innerHTML=`<div class="ad-manager-head"><span>Ad — ${title}</span><span class="sbadge s-active">Active</span></div><div class="ad-manager-body"><div class="ad-preview"><div class="ad-lbl">AD</div><h4>${title}</h4><p>${sub}</p></div><div style="font-size:12px;color:var(--muted)">Fee: ₹${fee} • Position: ${pos}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="abtn ab-reject" onclick="this.closest('.ad-manager').remove();showToast('Ad removed')">Remove</button></div></div>`;
+  list.appendChild(n);
+  document.getElementById('aSAds').textContent=document.querySelectorAll('.ad-manager').length;
+  showToast('📢 Ad published successfully!');
+}
+
+// ============ COMMISSION ============
+function saveCommission(){
+  commissionPct=parseFloat(document.getElementById('commPct').value)||2.5;
+  showToast(`✅ Commission ${commissionPct}% set successfully!`);
+}
+
+// ============ ADMIN TABLES ============
+function addUserToAdmin(u){
+  const tbody=document.getElementById('aUsersBody');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${u.name}</td><td>${u.email}</td><td>${u.phone||'-'}</td><td>📍 ${u.city||'N/A'}</td><td>${u.role}</td><td><span class="sbadge s-active">Active</span></td><td><button class="abtn ab-reject" onclick="this.parentElement.previousElementSibling.innerHTML='<span class=\\'sbadge s-banned\\'>Banned</span>';showToast('User banned')">Ban</button></td>`;
+  tbody.appendChild(tr);
+}
+function addProdToAdmin(p){
+  const tbody=document.getElementById('aProdsBody');
+  const tr=document.createElement('tr');
+  tr.id='prod-row-'+p.id;
+  tr.innerHTML=`<td>${p.emoji} ${p.name}</td><td>${p.seller}</td><td>₹${p.price.toLocaleString()}</td><td>📍 ${p.sellerCity}</td><td>${p.cat}</td><td><span class="sbadge ${p.status==='approved'?'s-active':'s-pending'}" id="ps-${p.id}">${p.status==='approved'?'Approved':'Pending'}</span></td><td style="display:flex;gap:6px"><button class="abtn ab-approve" onclick="approveProd(${p.id},this)">Approve</button><button class="abtn ab-reject" onclick="rejectProd(${p.id},this)">Reject</button></td>`;
+  tbody.appendChild(tr);
+}
+function approveProd(id,btn){
+  const p=allProds.find(x=>x.id===id);
+  if(p){p.status='approved';}
+  document.getElementById('ps-'+id).className='sbadge s-active';
+  document.getElementById('ps-'+id).textContent='Approved';
+  btn.parentElement.innerHTML='<span style="color:var(--accent);font-size:12px;font-weight:700">✅ Live</span>';
+  renderAllProds();
+  showToast('✅ Product approved & live!');
+}
+function rejectProd(id,btn){
+  const p=allProds.find(x=>x.id===id);
+  if(p){p.status='rejected';}
+  document.getElementById('ps-'+id).className='sbadge s-banned';
+  document.getElementById('ps-'+id).textContent='Rejected';
+  btn.parentElement.innerHTML='<span style="color:var(--danger);font-size:12px;font-weight:700">❌ Rejected</span>';
+  renderAllProds();
+  showToast('Product rejected');
+}
+function renderAdminOrders(){
+  const tbody=document.getElementById('aOrdersBody');
+  if(!orders.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--muted)">No orders yet</td></tr>';return;}
+  tbody.innerHTML=orders.map(o=>`<tr><td>#${o.id}</td><td>${currentUser?currentUser.name:'-'}</td><td>${o.items.map(i=>i.name).join(', ')}</td><td>₹${o.total.toLocaleString()}</td><td style="color:var(--accent);font-weight:700">₹${o.fee}</td><td><span class="sbadge s-active">${o.status}</span></td></tr>`).join('');
+}
+
+// ============ ADMIN TABS ============
+function aTab(tab,el){
+  ['dashboard','users','products','orders','ads','commission','reports','settings'].forEach(t=>{
+    document.getElementById('atab-'+t).style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('.ami').forEach(m=>m.classList.remove('active'));
+  if(el)el.classList.add('active');
+  if(tab==='orders')renderAdminOrders();
+}
+
+// ============ PAGE SYSTEM ============
+function showPage(id){
+  if(id==='admin'&&!adminUnlocked){openLock();return;}
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='cart')renderCart();
+  if(id==='orders')renderOrders();
+  document.getElementById('pDrop').classList.remove('open');
+}
+
+// ============ PROFILE DROPDOWN ============
+function toggleDrop(){document.getElementById('pDrop').classList.toggle('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('.profile-menu'))document.getElementById('pDrop').classList.remove('open');});
+
+// ============ TOAST ============
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ============ INIT ============
+// Pre-load admin user row
+document.getElementById('aUsersBody').innerHTML='<tr><td>Admin Owner</td><td>admin@truemarkt.com</td><td>-</td><td>HQ</td><td>Admin</td><td><span class="sbadge s-active">Active</span></td><td>—</td></tr>';
+// Pre-load products in admin
+PRODUCTS.forEach(p=>{
+  const tbody=document.getElementById('aProdsBody');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${p.emoji} ${p.name}</td><td>${p.seller}</td><td>₹${p.price.toLocaleString()}</td><td>📍 ${p.sellerCity}</td><td>${p.cat}</td><td><span class="sbadge s-active">Approved</span></td><td><button class="abtn ab-reject" onclick="showToast('Product removed')">Remove</button></td>`;
+  tbody.appendChild(tr);
+});
+renderAllProds();
+</script>
+</body>
+</html>
